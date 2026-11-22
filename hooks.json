@@ -17,7 +17,7 @@
     "enabled": true,
     "PreToolUse": [
       {
-        "matcher": "write_file|edit_file",
+        "matcher": "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
         "hooks": [
           {
             "command": "node ./scripts/hooks/antigravity-hook-bridge.js --mode pre-tool-use --hook pre:config-protection",
@@ -31,7 +31,7 @@
     "enabled": true,
     "PreToolUse": [
       {
-        "matcher": "write_file",
+        "matcher": "write_file|write_to_file",
         "hooks": [
           {
             "command": "node ./scripts/hooks/antigravity-hook-bridge.js --mode pre-tool-use --hook pre:write:doc-file-warning",
@@ -45,7 +45,7 @@
     "enabled": false,
     "PreToolUse": [
       {
-        "matcher": "write_file|edit_file",
+        "matcher": "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
         "hooks": [
           {
             "command": "node ./scripts/hooks/antigravity-hook-bridge.js --mode pre-tool-use --hook pre:edit-write:gateguard-fact-force",
@@ -59,7 +59,7 @@
     "enabled": true,
     "PostToolUse": [
       {
-        "matcher": "write_file|edit_file",
+        "matcher": "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
         "hooks": [
           {
             "command": "node ./scripts/hooks/antigravity-hook-bridge.js --mode post-tool-use --hook post:edit:accumulator",
@@ -102,6 +102,140 @@
       {
         "command": "node ./scripts/hooks/antigravity-hook-bridge.js --mode stop --hook stop:desktop-notify",
         "timeout": 15
+      }
+    ]
+  },
+  "ega-evaluate-session": {
+    "enabled": false,
+    "Stop": [
+      {
+        "command": "node ./scripts/hooks/antigravity-hook-bridge.js --mode stop --hook stop:evaluate-session",
+        "timeout": 25
+      }
+    ]
+  },
+  "ega-context-gate": {
+    "enabled": false,
+    "PreInvocation": [
+      {
+        "command": "node ./scripts/hooks/antigravity-hook-bridge.js --mode pre-invocation --hook pre:context-gate",
+        "timeout": 10
+      }
+    ]
+  },
+  "ega-suggest-compact": {
+    "enabled": false,
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "command": "node ./scripts/hooks/antigravity-hook-bridge.js --mode pre-tool-use --hook pre:edit-write:suggest-compact",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "ega-hookify-pre": {
+    "enabled": false,
+    "PreToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "command": "node ./scripts/hooks/antigravity-hook-bridge.js --mode pre-tool-use --hook pre:hookify-runtime",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "ega-hookify-stop": {
+    "enabled": false,
+    "Stop": [
+      {
+        "command": "node ./scripts/hooks/antigravity-hook-bridge.js --mode stop --hook stop:hookify-runtime",
+        "timeout": 15
+      }
+    ]
+  },
+  "ega-plan-canvas-pending": {
+    "enabled": false,
+    "Stop": [
+      {
+        "command": "node ./scripts/hooks/antigravity-hook-bridge.js --mode stop --hook stop:plan-canvas-pending",
+        "timeout": 20
+      }
+    ]
+  },
+  "ega-observe-pre": {
+    "enabled": false,
+    "PreToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "command": "node ./scripts/hooks/antigravity-hook-bridge.js --mode pre-tool-use --hook pre:observe",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "ega-observe-post": {
+    "enabled": false,
+    "PostToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "command": "node ./scripts/hooks/antigravity-hook-bridge.js --mode post-tool-use --hook post:observe",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "ega-governance-pre": {
+    "enabled": false,
+    "PreToolUse": [
+      {
+        "matcher": "run_command|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "command": "node ./scripts/hooks/antigravity-hook-bridge.js --mode pre-tool-use --hook pre:governance-capture",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "ega-mcp-health-pre": {
+    "enabled": false,
+    "PreToolUse": [
+      {
+        "matcher": "call_mcp_tool",
+        "hooks": [
+          {
+            "command": "node ./scripts/hooks/antigravity-hook-bridge.js --mode pre-tool-use --hook pre:mcp-health-check",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "ega-mcp-health-post": {
+    "enabled": false,
+    "PostToolUse": [
+      {
+        "matcher": "call_mcp_tool",
+        "hooks": [
+          {
+            "command": "node ./scripts/hooks/antigravity-hook-bridge.js --mode post-tool-use --hook post:mcp-health-check",
+            "timeout": 10
+          }
+        ]
       }
     ]
   }

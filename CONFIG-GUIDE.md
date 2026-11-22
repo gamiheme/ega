@@ -65,28 +65,31 @@ To give the agent frictionless productivity while retaining safety:
 
 ---
 
-## 4. MCP Servers Catalog (`mcp_config.json`)
+## 4. Unified Control Center (`scripts/ega.js` / `/ega`)
 
-The 37 MCP servers are categorized for flexibility and zero startup friction:
+EGA manages **Skills, Subagents, MCP Servers, and Hooks** from one CLI ([`scripts/ega.js`](./scripts/ega.js)) backed by [`config/ega-profiles.json`](./config/ega-profiles.json) and [`config/mcp-registry.json`](./config/mcp-registry.json).
+*(Legacy `scripts/ega-profile.js` and `scripts/mcp-manager.js` remain as thin shims.)*
 
-### Active Out-of-the-Box (Zero-Config)
-These servers require no credentials and are enabled by default:
-1. **`chrome-devtools`**: Chrome browser automation and network/console inspection.
-2. **`sequential-thinking`**: Step-by-step reasoning and dynamic hypothesis evaluation.
-3. **`memory`**: Persistent cross-turn memory graph.
-4. **`token-optimizer`**: Context compression and deduplication.
-5. **`magic`**: Magic UI component generator.
-6. **`playwright`**: Headless browser automation.
-7. **`cloudflare-docs`**: Official Cloudflare documentation search.
-8. **`laraplugins`**: Laravel package and ecosystem search.
+- **20k Token Budget:** Defaults to `developer` (`85` skills + `30` agents, ~61.4% of Antigravity's 20k budget, **0 excluded**), with `341` skills and `42` agents staged in `catalog/` at zero token cost.
+- **MCP Scopes:** Ships `7` verified zero-config servers in `mcp_config.json`; optional/credentialed servers activate in `~/.gemini/config/mcp_config.json` (upgrade-safe).
 
-### Pre-Wired On-Demand Services
-These servers have `"disabled": true` in `mcp_config.json` to guarantee zero startup errors until you provide credentials:
-- **Developer Tools**: `github`, `jira`, `confluence`, `codescene`, `filesystem`
+```bash
+node scripts/ega.js status                               # Unified dashboard (budget, MCPs, hooks)
+node scripts/ega.js budget                               # Estimate 20k customization budget
+node scripts/ega.js profile developer                    # Default full-stack profile (0 exclusions)
+node scripts/ega.js profile minimal                      # Fast print-mode (lean skills + HTTP-only MCPs)
+node scripts/ega.js profile auto --cwd /path/to/repo     # Auto-detect workspace stacks + ready MCPs
+node scripts/ega.js profile full                         # Activate all skills & 72 agents
+node scripts/ega.js enable <name...>                     # Smart enable (skill, agent, MCP, or hook)
+node scripts/ega.js disable <name...>                    # Smart disable (skill, agent, MCP, or hook)
+node scripts/ega.js install token-optimizer              # Pre-warm npx MCP into ~/.gemini/ega-mcp-runtime/
+node scripts/ega.js repair token-optimizer               # Clean-reinstall isolated runtime & probe
+node scripts/ega.js doctor                               # Full check: budget + MCP handshakes + hooks
+node scripts/ega.js rollback [mcp|hooks]                 # Restore previous config from .bak
+```
+
+### Optional MCP Server Categories
+- **Developer Tools**: `github`, `jira`, `confluence`, `codescene`, `filesystem`, `token-optimizer`
 - **Web Agents & Search**: `firecrawl`, `exa-web-search`, `browserbase`, `browser-use`, `parallel-search`, `arcmira`
 - **Databases & Cloud**: `supabase`, `clickhouse`, `railway`, `vercel`, `cloudflare-workers-builds`, `cloudflare-workers-bindings`, `cloudflare-observability`
 - **AI & Memory**: `fal-ai`, `memxus`, `omega-memory`, `deja-vu`, `longhand`, `nexus`, `ito-compute`, `devfleet`, `evalview`, `mnemosyne-os`, `ega-memory-vault`
-
-To activate any pre-wired server:
-1. Provide the corresponding environment variable (see [.env.example](./.env.example)).
-2. Toggle `"disabled": false` in [mcp_config.json](./mcp_config.json) or toggle it on the [EGA Customization page](customization://ega).

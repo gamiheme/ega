@@ -1,0 +1,57 @@
+name: EGA CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate JSON manifests & skill byte limits
+        run: |
+          node -e "
+          const fs = require('fs');
+          const path = require('path');
+          for (const f of ['plugin.json', 'hooks.json', 'mcp_config.json', 'config/ega-profiles.json', 'config/mcp-registry.json']) {
+            JSON.parse(fs.readFileSync(f, 'utf8'));
+          }
+          for (const dir of fs.readdirSync('skills', { withFileTypes: true }).filter(d => d.isDirectory())) {
+            const p = path.join('skills', dir.name, 'SKILL.md');
+            const text = fs.readFileSync(p, 'utf8');
+            const fmEnd = text.startsWith('---') ? text.indexOf('\n---', 3) + 4 : 0;
+            const bytes = Buffer.byteLength(text.slice(fmEnd), 'utf8');
+            if (bytes > 24000) throw new Error(p + ' exceeds 24000 bytes: ' + bytes);
+          }
+          console.log('All manifests and skill sizes valid.');
+          "
+      - name: Check 20k token budget
+        run: |
+          node -e "
+          const { execSync } = require('child_process');
+          const b = JSON.parse(execSync('node scripts/ega.js budget --json', { encoding: 'utf8' }));
+          if (b.estimatedTotal > b.budget) throw new Error('Over 20k budget: ' + b.estimatedTotal);
+          console.log('Budget OK:', b.estimatedTotal, '/', b.budget);
+          "
+      - name: Smoke-test hook bridge
+        run: |
+          node -e "
+          const { spawnSync } = require('child_process');
+          const res = spawnSync(process.execPath, ['scripts/hooks/antigravity-hook-bridge.js', '--mode', 'pre-invocation', '--hook', 'pre:context-gate'], {
+            input: JSON.stringify({ conversationId: 'ci' }),
+            encoding: 'utf8'
+          });
+          if (res.status !== 0 || !res.stdout.includes('decision')) throw new Error('Hook bridge failed: ' + res.stderr);
+          console.log('Hook bridge OK:', res.stdout.trim());
+          "
+      - name: Run native Antigravity CLI test (skips if agy absent)
+        run: node tests/antigravity-native-plugin.test.js

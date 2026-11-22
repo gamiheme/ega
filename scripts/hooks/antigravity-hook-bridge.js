@@ -37,7 +37,69 @@ function parseArgs(argv) {
   return options;
 }
 
-function adaptAntigravityInputToEcc(antigravityData) {
+const TOOL_NAME_MAP = {
+  run_command: 'Bash',
+  write_to_file: 'Write',
+  write_file: 'Write',
+  replace_file_content: 'Edit',
+  multi_replace_file_content: 'Edit',
+  edit_file: 'Edit',
+  read_file: 'Read',
+  view_file: 'Read',
+  call_mcp_tool: 'mcp__antigravity',
+};
+
+const MODE_EVENT_MAP = {
+  'pre-tool-use': 'PreToolUse',
+  'post-tool-use': 'PostToolUse',
+  'pre-invocation': 'UserPromptSubmit',
+  stop: 'Stop',
+};
+
+const PRE_TOOL_SCRIPT_HOOKS = {
+  'pre:config-protection': { script: 'config-protection.js', timeout: 4000 },
+  'pre:edit-write:suggest-compact': { script: 'suggest-compact.js', timeout: 5000 },
+  'pre:hookify-runtime': { script: 'hookify-runtime.js', timeout: 5000, args: ['pre'] },
+  'pre:observe': { script: 'observe-runner.js', timeout: 5000, args: ['pre'] },
+  'pre:governance-capture': { script: 'governance-capture.js', timeout: 5000, args: ['pre'] },
+  'pre:mcp-health-check': { script: 'mcp-health-check.js', timeout: 5000, args: ['pre'] },
+};
+
+const POST_TOOL_SCRIPT_HOOKS = {
+  'post:observe': { script: 'observe-runner.js', timeout: 5000, args: ['post'] },
+  'post:governance-capture': { script: 'governance-capture.js', timeout: 5000, args: ['post'] },
+  'post:mcp-health-check': { script: 'mcp-health-check.js', timeout: 5000, args: ['post'] },
+};
+
+const STOP_SCRIPT_HOOKS = {
+  'stop:format-typecheck': { script: 'stop-format-typecheck.js', timeout: 280000 },
+  'stop:check-console-log': { script: 'check-console-log.js', timeout: 25000 },
+  'stop:desktop-notify': { script: 'desktop-notify.js', timeout: 25000 },
+  'stop:cost-tracker': { script: 'cost-tracker.js', timeout: 10000 },
+  'stop:evaluate-session': { script: 'evaluate-session.js', timeout: 25000 },
+  'stop:hookify-runtime': { script: 'hookify-runtime.js', timeout: 10000, args: ['stop'] },
+  'stop:plan-canvas-pending': { script: 'plan-canvas-pending.js', timeout: 15000 },
+};
+
+function runChildHook(entry, eccJsonString, cwd) {
+  const child = spawnSync(
+    process.execPath,
+    [path.join(__dirname, entry.script), ...(entry.args || [])],
+    {
+      input: eccJsonString,
+      cwd: cwd || undefined,
+      encoding: 'utf8',
+      timeout: entry.timeout || 5000,
+    }
+  );
+  return {
+    exitCode: child.error || child.status === null ? 2 : child.status,
+    stderr: child.stderr || '',
+    stdout: typeof child.stdout === 'string' ? child.stdout : '',
+  };
+}
+
+function adaptAntigravityInputToEcc(antigravityData, mode) {
   if (!antigravityData || typeof antigravityData !== 'object') {
     return { tool_name: '', tool_input: {} };
   }
@@ -53,9 +115,15 @@ function adaptAntigravityInputToEcc(antigravityData) {
     file_path: args.TargetFile || args.file_path || args.path || '',
   };
 
+  const mappedName = toolName === 'call_mcp_tool' && args.ServerName && args.ToolName
+    ? `mcp__${args.ServerName}__${args.ToolName}`
+    : (TOOL_NAME_MAP[toolName] || toolName);
+
   return {
-    tool_name: ({ run_command: 'Bash', write_to_file: 'Write', replace_file_content: 'Edit', multi_replace_file_content: 'Edit' })[toolName] || toolName,
+    hook_event_name: MODE_EVENT_MAP[mode] || antigravityData.hook_event_name || '',
+    tool_name: mappedName,
     tool_input: toolInput,
+    tool_response: antigravityData.toolResult || antigravityData.tool_response || antigravityData.error || undefined,
     session_id: antigravityData.conversationId || antigravityData.session_id || '',
     cwd: args.Cwd || antigravityData.cwd || antigravityData.workspacePaths?.[0] || '',
     conversation_id: antigravityData.conversationId || '',
@@ -101,7 +169,7 @@ async function main() {
     return;
   }
 
-  const eccPayload = adaptAntigravityInputToEcc(antigravityPayload);
+  const eccPayload = adaptAntigravityInputToEcc(antigravityPayload, options.mode);
   const eccJsonString = JSON.stringify(eccPayload);
 
   if (options.mode === 'pre-tool-use') {
@@ -111,19 +179,10 @@ async function main() {
       result = runPreBash(eccJsonString);
     } else if (options.hook === 'pre:edit-write:gateguard-fact-force') {
       result = runGateGuard(eccJsonString);
-    } else if (options.hook === 'pre:config-protection') {
-      const child = spawnSync(process.execPath, [path.join(__dirname, 'config-protection.js')], {
-        input: eccJsonString,
-        encoding: 'utf8',
-        timeout: 4000,
-      });
-      result = {
-        exitCode: child.error || child.status === null ? 2 : child.status,
-        stderr: child.stderr || '',
-        stdout: typeof child.stdout === 'string' ? child.stdout : '',
-      };
     } else if (options.hook === 'pre:write:doc-file-warning') {
       result = runDocFileWarning(eccJsonString);
+    } else if (PRE_TOOL_SCRIPT_HOOKS[options.hook]) {
+      result = runChildHook(PRE_TOOL_SCRIPT_HOOKS[options.hook], eccJsonString, eccPayload.cwd);
     }
 
     const output = typeof result?.stdout === 'string'
@@ -159,34 +218,50 @@ async function main() {
   if (options.mode === 'post-tool-use') {
     if (options.hook === 'post:edit:accumulator' && !antigravityPayload.error) {
       runPostEditAccumulator(eccJsonString);
+    } else if (POST_TOOL_SCRIPT_HOOKS[options.hook]) {
+      runChildHook(POST_TOOL_SCRIPT_HOOKS[options.hook], eccJsonString, eccPayload.cwd);
     }
     process.stdout.write(JSON.stringify({}));
     return;
   }
 
+  if (options.mode === 'pre-invocation') {
+    let contextNote = '';
+    if (options.hook === 'pre:context-gate') {
+      const child = spawnSync(process.execPath, [path.join(__dirname, 'context-gate.js')], {
+        input: eccJsonString,
+        cwd: eccPayload.cwd || undefined,
+        encoding: 'utf8',
+        timeout: 8000,
+      });
+      if (child.stdout) {
+        try {
+          const parsed = JSON.parse(child.stdout);
+          contextNote = parsed?.hookSpecificOutput?.additionalContext || '';
+        } catch {
+          contextNote = child.stdout.trim();
+        }
+      }
+    }
+    process.stdout.write(JSON.stringify({
+      decision: 'allow',
+      ...(contextNote ? { reason: String(contextNote).replace(/\r?\n/g, ' ').trim() } : {}),
+    }));
+    return;
+  }
+
   if (options.mode === 'stop') {
-    if (antigravityPayload.fullyIdle === false) {
+    if (antigravityPayload.fullyIdle === false || antigravityPayload.continuation_active || antigravityPayload.continuationActive) {
       process.stdout.write(JSON.stringify({ decision: 'allow' }));
       return;
     }
     let stopResult = { exitCode: 0, stderr: '' };
 
-    const stopScript = {
-      'stop:format-typecheck': 'stop-format-typecheck.js',
-      'stop:check-console-log': 'check-console-log.js',
-      'stop:desktop-notify': 'desktop-notify.js',
-      'stop:cost-tracker': 'cost-tracker.js',
-      'stop:evaluate-session': 'evaluate-session.js',
-    }[options.hook];
-    if (stopScript) {
-      const child = spawnSync(process.execPath, [path.join(__dirname, stopScript)], {
-        input: eccJsonString,
-        cwd: eccPayload.cwd || undefined,
-        encoding: 'utf8',
-        timeout: options.hook === 'stop:format-typecheck' ? 280000 : (options.hook === 'stop:cost-tracker' ? 10000 : 25000),
-      });
+    const stopEntry = STOP_SCRIPT_HOOKS[options.hook];
+    if (stopEntry) {
+      const childRes = runChildHook(stopEntry, eccJsonString, eccPayload.cwd);
       stopResult = {
-        stderr: child.stderr || (child.error ? 'ECC stop hook failed: ' + child.error.message : ''),
+        stderr: childRes.stderr || (childRes.exitCode === 2 ? 'ECC stop hook failed' : ''),
       };
     }
 

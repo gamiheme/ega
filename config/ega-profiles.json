@@ -1,0 +1,250 @@
+{
+  "version": "1.0.0",
+  "tokenBudget": 20000,
+  "stacks": {
+    "core-workflow": {
+      "agents": [
+        "architect",
+        "planner",
+        "tdd-guide",
+        "code-reviewer",
+        "security-reviewer",
+        "build-error-resolver"
+      ],
+      "skills": [
+        "ega",
+        "plan",
+        "tdd-workflow",
+        "code-review",
+        "security-review",
+        "build-fix",
+        "verification-loop",
+        "git-workflow",
+        "conventional-commit-review",
+        "pr",
+        "refactor-clean",
+        "test-coverage",
+        "documentation-lookup",
+        "search-first",
+        "strategic-compact",
+        "checkpoint",
+        "aside",
+        "save-session",
+        "resume-session"
+      ]
+    },
+    "core-plus": {
+      "agents": [
+        "code-architect",
+        "code-explorer",
+        "code-simplifier",
+        "commit-reviewer",
+        "doc-updater",
+        "docs-lookup",
+        "e2e-runner",
+        "performance-optimizer",
+        "pr-test-analyzer",
+        "refactor-cleaner",
+        "silent-failure-hunter",
+        "type-design-analyzer"
+      ],
+      "skills": [
+        "orch-add-feature",
+        "orch-fix-defect",
+        "orch-change-feature",
+        "orch-refine-code",
+        "feature-dev",
+        "plan-prd",
+        "review-pr",
+        "quality-gate",
+        "error-handling",
+        "coding-standards",
+        "api-design",
+        "e2e-testing",
+        "update-docs",
+        "update-codemaps",
+        "learn",
+        "learn-eval",
+        "council",
+        "model-route",
+        "cost-tracking",
+        "sessions",
+        "ega-guide",
+        "configure-ega"
+      ]
+    },
+    "web": {
+      "agents": [
+        "a11y-architect",
+        "react-build-resolver",
+        "react-reviewer",
+        "typescript-reviewer",
+        "vue-reviewer"
+      ],
+      "skills": [
+        "typescript-patterns",
+        "frontend-patterns",
+        "backend-patterns",
+        "react-patterns",
+        "react-testing",
+        "react-test",
+        "react-review",
+        "react-performance",
+        "nextjs-turbopack",
+        "vite-patterns",
+        "vue-patterns",
+        "vue-review",
+        "bun-runtime",
+        "make-interfaces-feel-better",
+        "frontend-a11y",
+        "accessibility",
+        "design-system",
+        "playwright-patterns"
+      ]
+    },
+    "database": {
+      "agents": ["database-reviewer"],
+      "skills": [
+        "postgres-patterns",
+        "mysql-patterns",
+        "prisma-patterns",
+        "redis-patterns",
+        "database-migrations",
+        "clickhouse-io"
+      ]
+    },
+    "devops": {
+      "agents": [],
+      "skills": [
+        "docker-patterns",
+        "deployment-patterns",
+        "kubernetes-patterns",
+        "terraform-patterns",
+        "pm2",
+        "canary-watch",
+        "terminal-ops"
+      ]
+    },
+    "php-laravel": {
+      "agents": ["php-reviewer"],
+      "skills": [
+        "laravel-patterns",
+        "laravel-tdd",
+        "laravel-security",
+        "laravel-verification",
+        "laravel-plugin-discovery"
+      ]
+    },
+    "python": {
+      "agents": [
+        "django-build-resolver",
+        "django-reviewer",
+        "fastapi-reviewer",
+        "python-reviewer",
+        "pytorch-build-resolver"
+      ],
+      "skills": [
+        "python-patterns",
+        "python-testing",
+        "python-review",
+        "django-patterns",
+        "django-tdd",
+        "django-security",
+        "django-verification",
+        "fastapi-patterns",
+        "fastapi-review"
+      ]
+    },
+    "go": {
+      "agents": ["go-build-resolver", "go-reviewer"],
+      "skills": ["golang-patterns", "golang-testing", "go-build", "go-review", "go-test"]
+    },
+    "rust": {
+      "agents": ["rust-build-resolver", "rust-reviewer"],
+      "skills": ["rust-patterns", "rust-testing", "rust-build", "rust-review", "rust-test"]
+    },
+    "java-kotlin": {
+      "agents": ["java-build-resolver", "java-reviewer", "kotlin-build-resolver", "kotlin-reviewer"],
+      "skills": [
+        "java-coding-standards",
+        "jpa-patterns",
+        "springboot-patterns",
+        "springboot-tdd",
+        "springboot-security",
+        "springboot-verification",
+        "kotlin-patterns",
+        "kotlin-testing"
+      ]
+    },
+    "dotnet": {
+      "agents": ["csharp-reviewer", "fsharp-reviewer"],
+      "skills": ["dotnet-patterns", "csharp-testing", "fsharp-testing"]
+    },
+    "mobile": {
+      "agents": [
+        "dart-build-resolver",
+        "flutter-reviewer",
+        "swift-build-resolver",
+        "swift-reviewer"
+      ],
+      "skills": [
+        "dart-flutter-patterns",
+        "flutter-build",
+        "flutter-review",
+        "flutter-test",
+        "swiftui-patterns",
+        "swift-concurrency-6-2",
+        "react-native-patterns"
+      ]
+    },
+    "security": {
+      "agents": ["security-reviewer", "silent-failure-hunter"],
+      "skills": [
+        "security-scan",
+        "web-perimeter-owasp-2025-audit",
+        "agent-security-hardening",
+        "gateguard",
+        "mcp-dependency-review",
+        "opensource-sanitizer"
+      ]
+    },
+    "research": {
+      "agents": ["docs-lookup", "seo-specialist", "spec-miner"],
+      "skills": [
+        "deep-research",
+        "research-ops",
+        "exa-search",
+        "competitive-platform-analysis",
+        "benchmark-methodology",
+        "market-research",
+        "seo"
+      ]
+    }
+  },
+  "profiles": {
+    "minimal": {
+      "description": "Ultra-lean baseline (~20 core skills, 6 core agents) — lowest token footprint",
+      "stacks": ["core-workflow"]
+    },
+    "core": {
+      "description": "Essential engineering workflows, orchestration, and review (~42 skills, 18 agents)",
+      "stacks": ["core-workflow", "core-plus"]
+    },
+    "developer": {
+      "description": "Default full-stack developer profile (core + web + database + devops + python + php-laravel) — fits under 20k budget with 0 exclusions",
+      "stacks": ["core-workflow", "core-plus", "web", "database", "devops", "python", "php-laravel"]
+    },
+    "security": {
+      "description": "Security audit & hardening profile",
+      "stacks": ["core-workflow", "core-plus", "security"]
+    },
+    "research": {
+      "description": "Deep research, competitive analysis, and documentation profile",
+      "stacks": ["core-workflow", "core-plus", "research"]
+    },
+    "full": {
+      "description": "All 426 skills and 72 agents active (exceeds Antigravity 20k budget; Antigravity will auto-exclude overflow)",
+      "all": true
+    }
+  }
+}

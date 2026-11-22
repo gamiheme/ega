@@ -1,0 +1,236 @@
+{
+  "version": "1.0.0",
+  "profiles": {
+    "minimal": {
+      "description": "Fast print-mode / CI baseline (HTTP-only zero-config, no npx cold-start)",
+      "servers": ["cloudflare-docs", "laraplugins"]
+    },
+    "standard": {
+      "description": "Default 7 verified zero-config servers (browser, reasoning, memory, UI, docs)",
+      "servers": [
+        "chrome-devtools",
+        "sequential-thinking",
+        "memory",
+        "magic",
+        "playwright",
+        "cloudflare-docs",
+        "laraplugins"
+      ]
+    },
+    "web": {
+      "description": "Browser automation, scraping, and search",
+      "servers": ["chrome-devtools", "playwright", "firecrawl", "exa-web-search", "browserbase", "browser-use"]
+    },
+    "cloud": {
+      "description": "Cloudflare, Vercel, Railway, Supabase, ClickHouse",
+      "servers": ["cloudflare-docs", "cloudflare-workers-builds", "cloudflare-workers-bindings", "cloudflare-observability", "vercel", "railway", "supabase", "clickhouse"]
+    },
+    "memory": {
+      "description": "Knowledge graphs and persistent memory",
+      "servers": ["memory", "deja-vu", "omega-memory", "mnemosyne-os", "memxus", "ega-memory-vault"]
+    }
+  },
+  "servers": {
+    "chrome-devtools": {
+      "category": "browser",
+      "requires": { "binaries": ["npx"], "env": [] },
+      "spec": { "command": "npx", "args": ["-y", "chrome-devtools-mcp@1.10.1"] }
+    },
+    "sequential-thinking": {
+      "category": "reasoning",
+      "requires": { "binaries": ["npx"], "env": [] },
+      "spec": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"] }
+    },
+    "memory": {
+      "category": "memory",
+      "requires": { "binaries": ["npx"], "env": [] },
+      "spec": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-memory"] }
+    },
+    "token-optimizer": {
+      "category": "devtools",
+      "requires": { "binaries": ["npx"], "env": [] },
+      "spec": { "command": "npx", "args": ["-y", "token-optimizer-mcp"] }
+    },
+    "magic": {
+      "category": "ui",
+      "requires": { "binaries": ["npx"], "env": [] },
+      "spec": { "command": "npx", "args": ["-y", "@magicuidesign/mcp@latest"] }
+    },
+    "playwright": {
+      "category": "browser",
+      "requires": { "binaries": ["npx"], "env": [] },
+      "spec": { "command": "npx", "args": ["-y", "@playwright/mcp", "--browser", "chrome"] }
+    },
+    "cloudflare-docs": {
+      "category": "cloud",
+      "requires": { "binaries": [], "env": [] },
+      "spec": { "url": "https://docs.mcp.cloudflare.com/mcp" }
+    },
+    "laraplugins": {
+      "category": "devtools",
+      "requires": { "binaries": [], "env": [] },
+      "spec": { "url": "https://laraplugins.io/mcp/plugins" }
+    },
+    "github": {
+      "category": "devtools",
+      "requires": { "binaries": ["npx"], "env": ["GITHUB_PERSONAL_ACCESS_TOKEN"] },
+      "spec": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-github"] }
+    },
+    "jira": {
+      "category": "devtools",
+      "requires": { "binaries": ["uvx"], "env": ["JIRA_URL", "JIRA_USERNAME", "JIRA_API_TOKEN"] },
+      "spec": { "command": "uvx", "args": ["mcp-atlassian==0.21.0"] }
+    },
+    "confluence": {
+      "category": "devtools",
+      "requires": { "binaries": ["npx"], "env": ["CONFLUENCE_URL", "CONFLUENCE_API_TOKEN"] },
+      "spec": { "command": "npx", "args": ["-y", "confluence-mcp-server"] }
+    },
+    "firecrawl": {
+      "category": "web",
+      "requires": { "binaries": ["npx"], "env": ["FIRECRAWL_API_KEY"] },
+      "spec": { "command": "npx", "args": ["-y", "firecrawl-mcp"] }
+    },
+    "supabase": {
+      "category": "cloud",
+      "requires": { "binaries": ["npx"], "env": ["SUPABASE_ACCESS_TOKEN"] },
+      "spec": { "command": "npx", "args": ["-y", "@supabase/mcp-server-supabase@latest"] }
+    },
+    "exa-web-search": {
+      "category": "web",
+      "requires": { "binaries": ["npx"], "env": ["EXA_API_KEY"] },
+      "spec": { "command": "npx", "args": ["-y", "exa-mcp-server"] }
+    },
+    "codescene": {
+      "category": "devtools",
+      "requires": { "binaries": ["npx"], "env": ["CODESCENE_API_TOKEN"] },
+      "spec": { "command": "npx", "args": ["-y", "@codescene/codehealth-mcp"] }
+    },
+    "fal-ai": {
+      "category": "ai",
+      "requires": { "binaries": ["npx"], "env": ["FAL_KEY"] },
+      "spec": { "command": "npx", "args": ["-y", "fal-ai-mcp-server"] }
+    },
+    "browserbase": {
+      "category": "browser",
+      "requires": { "binaries": ["npx"], "env": ["BROWSERBASE_API_KEY", "BROWSERBASE_PROJECT_ID"] },
+      "spec": { "command": "npx", "args": ["-y", "@browserbasehq/mcp-server-browserbase"] }
+    },
+    "browser-use": {
+      "category": "browser",
+      "requires": { "binaries": [], "env": ["BROWSER_USE_API_KEY"] },
+      "spec": { "url": "https://api.browser-use.com/mcp" }
+    },
+    "memxus": {
+      "category": "memory",
+      "requires": { "binaries": [], "env": ["MEMXUS_API_KEY"] },
+      "spec": { "url": "https://mcp.memxus.com/mcp" }
+    },
+    "evalview": {
+      "category": "ai",
+      "requires": { "binaries": ["python"], "env": [] },
+      "spec": { "command": "python", "args": ["-m", "evalview", "mcp", "serve"] }
+    },
+    "mnemosyne-os": {
+      "category": "memory",
+      "requires": { "binaries": ["npx"], "env": [] },
+      "spec": {
+        "command": "npx",
+        "args": ["-y", "-p", "@mnemosyne_os/mcp@2.4.0", "mnemosyne-mcp"],
+        "env": { "MNEMO_DEFAULT_VAULT": "" }
+      }
+    },
+    "filesystem": {
+      "category": "devtools",
+      "requires": { "binaries": ["npx"], "env": [] },
+      "spec": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem"] }
+    },
+    "deja-vu": {
+      "category": "memory",
+      "requires": { "binaries": ["npx"], "env": [] },
+      "spec": {
+        "command": "npx",
+        "args": ["-y", "@vshulcz/deja-vu@0.24.0", "mcp"],
+        "env": { "DEJA_OFFLINE": "1" }
+      }
+    },
+    "omega-memory": {
+      "category": "memory",
+      "requires": { "binaries": ["uvx"], "env": [] },
+      "spec": { "command": "uvx", "args": ["omega-memory", "serve"] }
+    },
+    "longhand": {
+      "category": "memory",
+      "requires": { "binaries": ["longhand"], "env": [] },
+      "spec": { "command": "longhand", "args": ["mcp-server"] }
+    },
+    "nexus": {
+      "category": "ai",
+      "requires": { "binaries": ["nexus"], "env": [] },
+      "spec": { "command": "nexus", "args": ["mcp"] }
+    },
+    "ito-compute": {
+      "category": "ai",
+      "requires": { "binaries": ["node"], "env": ["ITO_COMPUTE_MCP_SCRIPT"] },
+      "spec": { "command": "node", "args": ["${ITO_COMPUTE_MCP_SCRIPT}"] }
+    },
+    "railway": {
+      "category": "cloud",
+      "requires": { "binaries": ["npx"], "env": ["RAILWAY_TOKEN"] },
+      "spec": { "command": "npx", "args": ["-y", "@railway/mcp-server"] }
+    },
+    "vercel": {
+      "category": "cloud",
+      "requires": { "binaries": [], "env": ["VERCEL_TOKEN"] },
+      "spec": { "url": "https://mcp.vercel.com" }
+    },
+    "cloudflare-workers-builds": {
+      "category": "cloud",
+      "requires": { "binaries": [], "env": ["CLOUDFLARE_API_TOKEN"] },
+      "spec": { "url": "https://builds.mcp.cloudflare.com/mcp" }
+    },
+    "cloudflare-workers-bindings": {
+      "category": "cloud",
+      "requires": { "binaries": [], "env": ["CLOUDFLARE_API_TOKEN"] },
+      "spec": { "url": "https://bindings.mcp.cloudflare.com/mcp" }
+    },
+    "cloudflare-observability": {
+      "category": "cloud",
+      "requires": { "binaries": [], "env": ["CLOUDFLARE_API_TOKEN"] },
+      "spec": { "url": "https://observability.mcp.cloudflare.com/mcp" }
+    },
+    "clickhouse": {
+      "category": "cloud",
+      "requires": { "binaries": [], "env": ["CLICKHOUSE_API_KEY"] },
+      "spec": { "url": "https://mcp.clickhouse.cloud/mcp" }
+    },
+    "parallel-search": {
+      "category": "web",
+      "requires": { "binaries": [], "env": ["PARALLEL_API_KEY"] },
+      "spec": { "url": "https://search.parallel.ai/mcp" }
+    },
+    "arcmira": {
+      "category": "web",
+      "requires": { "binaries": [], "env": ["ARCMIRA_API_KEY"] },
+      "spec": { "url": "https://mcp.arcmira.com/mcp" }
+    },
+    "devfleet": {
+      "category": "ai",
+      "requires": { "binaries": [], "env": [] },
+      "spec": { "url": "http://localhost:18801/mcp" }
+    },
+    "ega-memory-vault": {
+      "category": "memory",
+      "requires": { "binaries": ["node"], "env": [] },
+      "runtimePackages": ["ajv"],
+      "spec": {
+        "command": "node",
+        "args": ["${PLUGIN_ROOT}/scripts/memory-mcp.mjs"],
+        "env": {
+          "ECC_MEMORY_HARNESS": "antigravity",
+          "EGA_MEMORY_HARNESS": "antigravity"
+        }
+      }
+    }
+  }
+}
